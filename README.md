@@ -43,7 +43,7 @@ npm run build
 
 ## 배포 URL
 
-배포 후 이 줄을 배포 주소로 바꿉니다.
+https://review-signal-landing.vercel.app
 
 ## 디자인
 

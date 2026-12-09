@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 리뷰시그널
 
-## Getting Started
+별점 대신, 후기 속에서 믿을 신호를 원문 근거와 함께 보여주는 서비스의 랜딩 페이지입니다.
 
-First, run the development server:
+## 기획
+
+- 문제: 후기는 많지만 셀프 후기, 사진 재사용, 반복 문구, 작성 시점 집중은 별점만으로 보이지 않는다.
+- 해결: 상품 링크 하나로 흩어진 후기를 모으고, 신호와 원문 근거를 구매 전에 확인할 수 있게 정리한다.
+- 기대 효과: 건강기능식품·이너뷰티를 사는 사람이 후기를 억지로 참과 거짓으로 나누지 않고, 근거가 있을 때만 판단한다.
+- 타깃: 구매 전에 쇼핑몰, 블로그, 커뮤니티 후기를 확인하는 사람. 지금은 건강기능식품·이너뷰티 구매 경험부터 검증한다.
+- 핵심 행동: 베타 설계 설문 참여. 보조 행동으로 상품 링크를 붙여 신호 예시를 확인한다.
+
+섹션 순서: 히어로 → 신호 리본 → 후기에서 신호로 → 이용 흐름 → 베타 설계 → 설문 CTA.
+
+## 기술 스택
+
+- Next.js App Router
+- React
+- Tailwind CSS
+- shadcn/ui (상품 링크 예시 카드, 입력, 버튼)
+
+## 구현한 인터랙션
+
+- 히어로 일러스트가 포인터를 따라 살짝 움직인다.
+- 섹션이 화면에 들어오면 나타난다. 동작 줄이기를 켠 환경에서는 바로 보인다.
+- 설문 참여 링크는 새 탭의 Google Form으로 이동한다.
+- 상품 링크 입력은 주소 형식을 검사한 뒤 신호 예시 카드를 보여 준다. 실제 분석은 아직 연결하지 않는다.
+- 히어로 아래 화살표는 다음 섹션으로 스크롤한다.
+
+## 실행
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+브라우저에서 http://localhost:3000 을 연다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run lint
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 배포 URL
 
-## Learn More
+배포 후 이 줄을 배포 주소로 바꿉니다.
 
-To learn more about Next.js, take a look at the following resources:
+## 디자인
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+미션 4 시안 `IF_6기_장영곤_미션4_리뷰시그널_UXUI`와 이미 공개된 리뷰시그널 랜딩의 색, 서체, 섹션 순서를 기준으로 구현했습니다. 배경은 `#fcfcf8`, 히어로는 `#edf3bf`, 포인트는 `#2c42d4`입니다. 이 작업 세션에는 Figma MCP가 연결되어 있지 않아 파일 노드를 API로 읽지는 못했습니다.

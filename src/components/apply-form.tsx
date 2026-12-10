@@ -33,7 +33,7 @@ export function ApplyForm() {
   }
 
   return (
-    <Card className="surface">
+    <Card className="surface reveal">
       <div className="form-heading">
         <span className="step">01</span>
         <h2>상품 보내기</h2>

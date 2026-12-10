@@ -25,7 +25,7 @@ export function LookupSection() {
   }
 
   return (
-    <Card className="surface" id="lookup">
+    <Card className="surface reveal" id="lookup">
       <h2>접수번호로 확인</h2>
       <form className="apply-form" onSubmit={submit}>
         <div className="field">

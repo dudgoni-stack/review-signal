@@ -22,6 +22,7 @@ export function HeroSection() {
         alt=""
         width={1199}
         height={1312}
+        sizes="156px"
         priority
       />
     </section>

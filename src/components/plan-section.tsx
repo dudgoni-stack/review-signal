@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card"
 
 export function PlanSection() {
   return (
-    <section id="guide" className="guide-stack">
+    <section id="guide" className="guide-stack reveal">
       <Card className="surface">
         <h2>다음 상품도 같은 기준으로</h2>
         <div className="plans">

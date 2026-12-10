@@ -23,7 +23,7 @@ export function AppNav() {
       { id: "top" as const, el: document.querySelector(".hero-card") },
       { id: "reports" as const, el: document.getElementById("reports") },
       { id: "guide" as const, el: document.getElementById("guide") },
-    ].filter((item): item is { id: SectionId; el: Element } => item.el instanceof Element)
+    ].flatMap((item) => (item.el ? [{ id: item.id, el: item.el }] : []))
 
     let pinned: SectionId | null = null
     let pinTimer = 0

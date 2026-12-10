@@ -250,9 +250,27 @@ main {
 .chips button:focus-visible,
 .product-tile:focus-visible,
 .lookup-link:focus-visible,
+.apply-submit:focus-visible,
+.secondary-submit:focus-visible,
+.survey-link:focus-visible,
 .app-nav a:focus-visible {
   outline: 2px solid #2c42d4;
   outline-offset: 2px;
+}
+
+.app-nav a:focus-visible {
+  outline-offset: -4px;
+  border-radius: 16px;
+  background: #edf0fc;
+}
+
+.product-input:has(input[aria-invalid="true"]) {
+  border-color: #9b2c2c;
+}
+
+.surface input[aria-invalid="true"] {
+  border-color: #9b2c2c;
+  box-shadow: none;
 }
 
 .field p,
@@ -263,7 +281,7 @@ main {
   line-height: 20px;
 }
 
-.form-error {
+.field .form-error {
   color: #9b2c2c;
 }
 
@@ -589,6 +607,12 @@ main {
   height: 20px;
 }
 
+#reports,
+#guide,
+#lookup {
+  scroll-margin-top: 72px;
+}
+
 .report-summary {
   display: flex;
   flex-direction: column;
@@ -826,6 +850,103 @@ main {
 
   html.motion-ready .reveal {
     transition: opacity 420ms ease, transform 420ms ease;
+  }
+}
+
+@media (min-width: 1100px) {
+  .app-frame,
+  .app-nav {
+    width: min(1080px, calc(100% - 64px));
+  }
+
+  .app-header,
+  main {
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 16px 20px;
+    align-items: stretch;
+  }
+
+  main > * {
+    min-width: 0;
+  }
+
+  .hero-card {
+    grid-column: 1;
+    grid-row: 1;
+    height: auto;
+    min-height: 208px;
+  }
+
+  .apply-card {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .sample-stack {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px 20px;
+    align-items: start;
+  }
+
+  .sample-launch,
+  .sample-stack .section-row,
+  .sample-stack .product-tile,
+  .report-summary {
+    min-width: 0;
+  }
+
+  .sample-launch {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    align-items: center;
+  }
+
+  .sample-stack .section-row {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+  }
+
+  .sample-stack .product-tile {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .report-summary {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  .guide-stack {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: start;
+  }
+
+  #lookup {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: start;
+  }
+
+  .app-nav {
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .app-nav a {
+    flex: 0 1 168px;
+    border-radius: 16px;
   }
 }
 

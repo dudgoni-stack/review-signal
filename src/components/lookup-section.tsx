@@ -36,12 +36,16 @@ export function LookupSection() {
             id="receipt"
             name="receipt"
             value={code}
-            onChange={(event) => setCode(event.target.value)}
+            onChange={(event) => {
+              setCode(event.target.value)
+              setError("")
+            }}
             placeholder="RS-예시-2048"
             aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "receipt-error" : undefined}
           />
           {error ? (
-            <p className="form-error" role="alert">
+            <p className="form-error" id="receipt-error" role="alert">
               {error}
             </p>
           ) : null}

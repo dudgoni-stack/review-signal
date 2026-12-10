@@ -33,7 +33,7 @@ export function ApplyForm() {
   }
 
   return (
-    <Card className="surface reveal">
+    <Card className="surface apply-card reveal">
       <div className="form-heading">
         <span className="step">01</span>
         <h2>상품 보내기</h2>
@@ -53,18 +53,19 @@ export function ApplyForm() {
               onChange={(event) => {
                 setProduct(event.target.value)
                 setReceipt("")
+                setError("")
               }}
               placeholder="링크 또는 상품명"
               aria-invalid={error ? true : undefined}
-              aria-describedby="product-help"
+              aria-describedby={error ? "product-error product-help" : "product-help"}
             />
           </div>
-          <p id="product-help">링크 또는 상품명 하나면 돼요.</p>
           {error ? (
-            <p className="form-error" role="alert">
+            <p className="form-error" id="product-error" role="alert">
               {error}
             </p>
           ) : null}
+          <p id="product-help">링크 또는 상품명 하나면 돼요.</p>
         </div>
         <div className="chips" role="group" aria-label="카테고리">
           {categories.map((item) => (

@@ -1,26 +1,25 @@
-import { ClosingSection } from "@/components/closing-section"
-import { HeroSection, SignalRibbon } from "@/components/hero-section"
-import { HowSection } from "@/components/how-section"
-import { MotionEffects } from "@/components/motion-effects"
-import { ResearchSection } from "@/components/research-section"
-import { SiteFooter } from "@/components/site-footer"
+import { AppNav } from "@/components/app-nav"
+import { ApplyForm } from "@/components/apply-form"
+import { HeroSection } from "@/components/hero-section"
+import { LookupSection } from "@/components/lookup-section"
+import { PlanSection } from "@/components/plan-section"
+import { SampleReports } from "@/components/sample-reports"
 import { SiteHeader } from "@/components/site-header"
-import { StoriesSection } from "@/components/stories-section"
 
 export default function HomePage() {
   return (
-    <div id="top">
-      <MotionEffects />
-      <SiteHeader />
-      <main>
-        <HeroSection />
-        <SignalRibbon />
-        <StoriesSection />
-        <HowSection />
-        <ResearchSection />
-        <ClosingSection />
-      </main>
-      <SiteFooter />
+    <div className="app" id="top">
+      <div className="app-frame">
+        <SiteHeader />
+        <main>
+          <HeroSection />
+          <ApplyForm />
+          <SampleReports />
+          <PlanSection />
+          <LookupSection />
+        </main>
+        <AppNav />
+      </div>
     </div>
   )
 }

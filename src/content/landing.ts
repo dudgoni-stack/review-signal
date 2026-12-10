@@ -1,9 +1,13 @@
 export const site = {
   name: "리뷰시그널",
-  title: "별점보다, 믿을 신호",
+  title: "후기 너머, 근거부터",
   description:
-    "리뷰시그널은 후기 속 셀프 후기, 사진 재사용, 반복 문구, 작성 시점 집중 등의 신호를 원문 근거와 함께 정리해 구매 판단을 돕습니다.",
+    "상품 링크나 상품명으로 첫 리포트를 신청하고, 후기 속 신호를 원문 근거와 함께 확인하는 리뷰시그널 홈입니다. 화면의 검토 건수와 신호는 예시입니다.",
 } as const
 
 export const SURVEY_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSf3KLLzAEddRndMaey9nP-y7NGn_AtaBh36Zwxm7ZJDP7syDQ/viewform"
+
+export const categories = ["건강기능식품", "이너뷰티", "화장품·기타"] as const
+
+export type Category = (typeof categories)[number]

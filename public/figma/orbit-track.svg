@@ -1,3 +1,3 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="66" height="66" viewBox="0 0 66 66" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path id="Mini orbit / Track" d="M66 33C66 51.2254 51.2254 66 33 66C14.7746 66 0 51.2254 0 33C0 14.7746 14.7746 0 33 0C51.2254 0 66 14.7746 66 33ZM4.29 33C4.29 48.8561 17.1439 61.71 33 61.71C48.8561 61.71 61.71 48.8561 61.71 33C61.71 17.1439 48.8561 4.29 33 4.29C17.1439 4.29 4.29 17.1439 4.29 33Z" fill="#E8EDFF"/>
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="Orbit / track" d="M128 64C128 99.3462 99.3462 128 64 128C28.6538 128 0 99.3462 0 64C0 28.6538 28.6538 0 64 0C99.3462 0 128 28.6538 128 64ZM8.32 64C8.32 94.7512 33.2488 119.68 64 119.68C94.7512 119.68 119.68 94.7512 119.68 64C119.68 33.2488 94.7512 8.32 64 8.32C33.2488 8.32 8.32 33.2488 8.32 64Z" fill="#EDF0FC"/>
 </svg>

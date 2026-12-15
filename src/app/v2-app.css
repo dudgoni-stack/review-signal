@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@layer base {
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+/* =====================================================================
+       320px ~ 390px ~ 440px Proportional Fluid Scaling
+       - 390px baseline: 1rem = 16px (24.375rem = 390px)
+       - 320px min:      1rem = 13.1282px (24.375rem = 320px)
+       - 440px+ & PC:    1rem = 18.0513px (24.375rem = 440px centered, sides empty)
+       ===================================================================== */
+    html {
+      font-size: clamp(13.1282px, calc(100vw * 16 / 390), 18.0513px);
+      background-color: #E4E8EE;
+      color: #191F28;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body {
+      font-family: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E4E8EE;
+      min-height: 100vh;
+      overflow-x: hidden;
+      word-break: keep-all;
+      letter-spacing: -0.012em;
+    }
+
+    .track-title {
+      letter-spacing: -0.024em;
+    }
+    .tnum {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    /* Toss TDS Cool-Gray Canvas (#F2F4F6) */
+    .mobile-shell {
+      width: 100%;
+      max-width: 24.375rem;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: #F2F4F6;
+      box-shadow: 0 0 3rem rgba(15, 23, 42, 0.08);
+    }
+
+    /* Borderless Pure White Elevated Cards (Zero 1px gray outer border noise) */
+    .surface-card {
+      background: #FFFFFF;
+      border: none;
+      border-radius: 1.375rem;
+      box-shadow:
+        0 0.25rem 0.95rem rgba(15, 23, 42, 0.04),
+        0 0.0625rem 0.1875rem rgba(15, 23, 42, 0.02);
+    }
+
+    /* KREAM/29CM Studio Matte Thumbnail Frame (Concentric 14px radius) */
+    .studio-thumb {
+      background-color: #F8FAFC;
+      border-radius: 0.875rem;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.055);
+    }
+
+    /* Page 1: Refined Flat Pastel-Mint Crosshair Radar */
+    .flat-radar-circle {
+      background: radial-gradient(circle at 50% 50%, #F5FCF9 0%, #EBF9F2 65%, #E0F5EB 100%);
+      border: 1px solid rgba(16, 185, 129, 0.22);
+    }
+    .flat-radar-ring {
+      border: 1px solid rgba(16, 185, 129, 0.19);
+    }
+    .flat-radar-sweep {
+      background: conic-gradient(
+        from 0deg,
+        rgba(16, 185, 129, 0.23) 0deg,
+        rgba(16, 185, 129, 0.09) 46deg,
+        rgba(16, 185, 129, 0.015) 74deg,
+        rgba(16, 185, 129, 0) 80deg,
+        rgba(16, 185, 129, 0) 360deg
+      );
+      animation: radarSpin 5.6s linear infinite;
+    }
+    .flat-radar-sweep.fast {
+      animation-duration: 0.75s;
+    }
+    @keyframes radarSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Borderless Elevated Radar Product Pins */
+    .radar-item-pill {
+      background: rgba(255, 255, 255, 0.98);
+      border: none;
+      box-shadow:
+        0 0.3rem 0.85rem rgba(15, 23, 42, 0.075),
+        0 0.0625rem 0.1875rem rgba(15, 23, 42, 0.03);
+    }
+    .radar-item-pill:hover {
+      box-shadow:
+        0 0 0 1.5px #10B981,
+        0 0.35rem 0.95rem rgba(16, 185, 129, 0.16);
+      transform: translate(-50%, -50%) scale(1.03);
+    }
+
+    /* Exclusive Focal Emerald Border for Page 4 #1 Winner Card Only */
+    .best-emerald-card {
+      background: #FFFFFF;
+      border: 1.5px solid #10B981;
+      border-radius: 1.375rem;
+      box-shadow:
+        0 0.5rem 1.35rem rgba(16, 185, 129, 0.10),
+        0 0.125rem 0.35rem rgba(16, 185, 129, 0.04);
+    }
+
+    /* Soft Elevated White Pill / Secondary Button */
+    .elevated-pill {
+      background: #FFFFFF;
+      border: none;
+      box-shadow:
+        0 0.15rem 0.55rem rgba(15, 23, 42, 0.045),
+        0 0.0625rem 0.15rem rgba(15, 23, 42, 0.025);
+    }
+
+    .view-enter {
+      animation: fadeSlide 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(0.3rem); }
+      to { opacity: 1; transform: translateY(0); }
+    }

@@ -23,7 +23,7 @@
     body {
       font-family: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #E4E8EE;
-      min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: hidden;
       word-break: keep-all;
       letter-spacing: -0.012em;
@@ -37,14 +37,32 @@
       font-feature-settings: "tnum" 1;
     }
 
-    /* Toss TDS Cool-Gray Canvas (#F2F4F6) */
+    /* Toss TDS Cool-Gray Canvas (#F2F4F6) — Full height on mobile, centered card frame on PC */
     .mobile-shell {
       width: 100%;
       max-width: 24.375rem;
-      min-height: 100vh;
+      min-height: 100dvh;
       margin: 0 auto;
       background-color: #F2F4F6;
       box-shadow: 0 0 3rem rgba(15, 23, 42, 0.08);
+    }
+
+    @media (min-width: 520px) {
+      body {
+        padding: 1.35rem 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .mobile-shell {
+        min-height: auto;
+        border-radius: 1.65rem;
+        overflow: clip;
+        box-shadow:
+          0 1.15rem 3.1rem rgba(15, 23, 42, 0.09),
+          0 0.25rem 0.75rem rgba(15, 23, 42, 0.04);
+      }
     }
 
     /* Borderless Pure White Elevated Cards (Zero 1px gray outer border noise) */

@@ -932,6 +932,10 @@ export function mountReviewSignalV2(container, markup) {
       const p = getProduct(catKey, prodId);
       state.selectedKeywordIdx = defaultKeywordIndexForProduct(p);
       state.quotesOpen = true;
+      if (!state.verifiedIds.has(prodId)) {
+        const ex = p.breakdown.ad + p.breakdown.ai + p.breakdown.spam;
+        bumpBriefingFilteredCount(ex);
+      }
       state.verifiedIds.add(prodId);
 
       document.getElementById("p1RadarSweep").classList.add("fast");
@@ -1610,6 +1614,22 @@ export function mountReviewSignalV2(container, markup) {
         state.searchKeywordTitle = "";
         state.unlistedFallbackMsg = "";
         triggerReviewCrawlAndGoPage2(cat, id);
+      });
+    });
+
+    let filteredTodayCount = 1284;
+    function bumpBriefingFilteredCount(delta) {
+      filteredTodayCount += delta;
+      const el = document.getElementById("p1BriefCountNum");
+      if (el) el.textContent = filteredTodayCount.toLocaleString("ko-KR");
+    }
+
+    document.querySelectorAll(".p1-brief-rank-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const kw = btn.getAttribute("data-brief-kw") || "프로틴";
+        p1Input.value = kw;
+        syncSmartInputUI();
+        triggerKeywordSearchToPage3(kw);
       });
     });
 

@@ -11,10 +11,12 @@ import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { RequestImage } from "./request-detail"
+import { useRequestPreview } from "./request-preview"
 
 type Props = { record?: ReviewRequest; initialProduct?: string }
 
 export function RequestForm({ record, initialProduct = "" }: Props) {
+  const preview = useRequestPreview()
   const [product, setProduct] = useState(record?.product ?? initialProduct)
   const [category, setCategory] = useState<string>(record?.category ?? "")
   const [message, setMessage] = useState("")
@@ -29,16 +31,19 @@ export function RequestForm({ record, initialProduct = "" }: Props) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (pending || busy.current) return
-    const problem = validateProduct(product).error || (!category ? "상품 분류를 선택해 주세요." : "") || validateImage(file)
-    if (problem) {
+    const value = validateProduct(product)
+    const selected = categories.find(item => item === category)
+    const problem = value.error || (!selected ? "상품 분류를 선택해 주세요." : "") || validateImage(file)
+    if (problem || !value.product || !selected) {
       setMessage(problem)
       return
     }
 
     const form = new FormData(event.currentTarget)
+    const draft = { product: value.product, category: selected, image: file, removeImage }
     // 빈 파일 입력도 브라우저가 파일 객체로 전송하므로, 선택하지 않은 첨부는 제외한다.
     if (!file) form.delete("image")
-    if (!record) {
+    if (!record && !preview) {
       requestId.current ??= crypto.randomUUID()
       form.set("requestId", requestId.current)
     }
@@ -46,8 +51,12 @@ export function RequestForm({ record, initialProduct = "" }: Props) {
     busy.current = true
     startTransition(async () => {
       try {
-        const result = await saveRequest(version, form)
-        setMessage(result.error)
+        if (preview) {
+          setMessage(await preview.save(draft, record))
+        } else {
+          const result = await saveRequest(version, form)
+          setMessage(result.error)
+        }
       } finally {
         busy.current = false
       }
@@ -61,7 +70,7 @@ export function RequestForm({ record, initialProduct = "" }: Props) {
         <Link className="rs-secondary-btn" href={record ? "/requests/" + record.id : "/requests"}>취소</Link>
       </div>
       <Card className="request-card">
-        <p className="request-notice">누구나 볼 수 있는 테스트 목록이에요. 개인정보를 뺀 상품명과 이미지로 신청해 주세요.</p>
+        {!preview && <p className="request-notice">누구나 볼 수 있는 테스트 목록이에요. 개인정보를 뺀 상품명과 이미지로 신청해 주세요.</p>}
         <form className="request-form" noValidate onSubmit={submit}>
           <fieldset disabled={pending}>
             <div>
@@ -104,7 +113,7 @@ export function RequestForm({ record, initialProduct = "" }: Props) {
               )}
               {record?.image_path && !file && (
                 <div className="mt-4">
-                  {!removeImage && <RequestImage id={record.id} />}
+                  {!removeImage && <RequestImage row={record} />}
                   <label className="mt-3 flex items-center gap-2">
                     <input type="checkbox" name="removeImage" value="yes" checked={removeImage}
                       onChange={event => setRemoveImage(event.target.checked)} />
@@ -116,7 +125,7 @@ export function RequestForm({ record, initialProduct = "" }: Props) {
           </fieldset>
           {message && <p className="rs-error-text" role="alert">{message}</p>}
           <Button className="rs-primary-btn" type="submit" disabled={pending}>
-            <Save size={17} /> {pending ? "저장 중…" : record ? "수정 내용 저장" : "신청 등록하기"}
+            <Save size={17} /> {pending ? "처리 중…" : record ? "수정 내용 반영" : preview ? "체험 목록에 추가" : "신청 등록하기"}
           </Button>
         </form>
       </Card>

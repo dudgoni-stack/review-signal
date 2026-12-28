@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/accordion"
 import { faqItems, navItems, site, SURVEY_URL } from "@/content/landing"
 
-export function PricingFaqSection() {
+export function PricingFaqSection({ preview }: { preview: boolean }) {
   return (
     <>
       <section id="pricing" className="rs-section reveal" aria-labelledby="pricing-heading">
@@ -30,7 +30,7 @@ export function PricingFaqSection() {
           <div className="rs-pricing-grid">
             <article className="rs-price-card is-free">
               <div className="rs-price-top">
-                <span className="rs-price-pill mint">무료 검토 신청</span>
+                <span className="rs-price-pill mint">{preview ? "무료 신청 체험" : "무료 검토 신청"}</span>
                 <h3>첫 상품 1건</h3>
                 <div className="rs-price-amount">
                   <strong>무료</strong>
@@ -58,7 +58,7 @@ export function PricingFaqSection() {
               </ul>
 
               <a href="#apply" className="rs-price-cta-light">
-                무료 검토 신청하기
+                {preview ? "신청 체험하기" : "무료 검토 신청하기"}
               </a>
             </article>
 
@@ -123,7 +123,9 @@ export function PricingFaqSection() {
                     {item.question}
                   </AccordionTrigger>
                   <AccordionContent className="rs-accordion-content">
-                    <p>{item.answer}</p>
+                    <p>{preview && item.id === "faq-4"
+                      ? "지금은 신청 화면과 예시 리포트를 체험할 수 있어요. 새로고침하면 입력한 내용은 사라지고 결제는 진행되지 않아요."
+                      : item.answer}</p>
                   </AccordionContent>
                 </AccordionItem>
               ))}

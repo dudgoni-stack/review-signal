@@ -41,7 +41,7 @@ export function HeroSection() {
 
             <div className="rs-hero-actions">
               <a href="#apply" className="rs-btn-hero-primary">
-                <span>무료 검토 신청하기</span>
+                <span>검토 신청 살펴보기</span>
                 <ArrowRight aria-hidden="true" />
               </a>
               <a href="#showcase" className="rs-btn-hero-secondary">

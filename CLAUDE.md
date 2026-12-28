@@ -30,6 +30,8 @@
 
 ## 미션 6 · 후기 검토 신청
 
+- 저장소 설정이 없는 프리뷰에는 `RequestPreview`로 화면 체험임을 알린다. 신청 화면 내 메모리만 사용한다. 실제 연결 오류 시 체험으로 전환하지 않는다.
+
 - `/`에서 `/requests/new`와 `/requests`로 이동한다. `/explore`의 예시 리포트도 상품명을 채워 신청서를 연다. 리포트 예시와 실제 신청 내역을 구분한다.
 - `public.review_requests`는 `id uuid` 기본 키, `product text`, `category text`, `created_at`·`updated_at timestamptz` 필수, `image_path text` 선택이다. 최초 생성 시각은 DB에서, 수정 시각은 서버에서 지정한다.
 - 서버 전용 `SUPABASE_URL`, `SUPABASE_SECRET_KEY`를 사용한다. 키는 클라이언트 번들, 로그, 문서, 커밋에 넣지 않는다. 미션 6은 공유 테스트 데이터만 취급한다. 개인정보를 받지 않고 로그인·사용자별 정책은 미션 7에서 다룬다.

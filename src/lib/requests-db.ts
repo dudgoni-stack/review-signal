@@ -4,6 +4,10 @@ import { isId, pageSize, type ReviewRequest } from "./requests"
 
 export const bucket = "review-evidence"
 export const table = "review_requests"
+export function hasStorage() {
+  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY)
+}
+
 export function database() {
   const url = process.env.SUPABASE_URL
   const key = process.env.SUPABASE_SECRET_KEY

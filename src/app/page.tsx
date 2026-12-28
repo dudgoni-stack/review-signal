@@ -5,6 +5,7 @@ import { PricingFaqSection } from "@/components/pricing-faq-section"
 import { ProblemSolutionSection } from "@/components/problem-solution-section"
 import { ReportShowcaseSection } from "@/components/report-showcase-section"
 import { SiteHeader } from "@/components/site-header"
+import { hasStorage } from "@/lib/requests-db"
 
 export default function HomePage() {
   return (
@@ -16,7 +17,7 @@ export default function HomePage() {
         <ProblemSolutionSection />
         <ReportShowcaseSection />
         <ApplyLookupSection />
-        <PricingFaqSection />
+        <PricingFaqSection preview={!hasStorage()} />
       </main>
     </div>
   )

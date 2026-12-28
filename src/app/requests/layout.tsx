@@ -1,5 +1,7 @@
 import Link from "next/link"
 import { ArrowLeft, List, Plus } from "lucide-react"
+import { RequestPreview } from "@/components/request-preview"
+import { hasStorage } from "@/lib/requests-db"
 import "./requests.css"
 
 export const metadata = {
@@ -24,7 +26,7 @@ export default function RequestsLayout({ children }: { children: React.ReactNode
       </header>
       <main className="rs-container request-content">
         <Link className="request-nav mb-6" href="/"><ArrowLeft size={16} /> 홈으로</Link>
-        {children}
+        {hasStorage() ? children : <RequestPreview>{children}</RequestPreview>}
       </main>
     </div>
   )

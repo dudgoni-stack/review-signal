@@ -1,0 +1,33 @@
+import "server-only"
+import { createClient } from "@supabase/supabase-js"
+import { isId, pageSize, type ReviewRequest } from "./requests"
+
+export const bucket = "review-evidence"
+export const table = "review_requests"
+export function database() {
+  const url = process.env.SUPABASE_URL
+  const key = process.env.SUPABASE_SECRET_KEY
+  if (!url || !key) throw new Error("신청 저장소 연결 정보가 없습니다.")
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
+  })
+}
+
+export async function getRequest(id: string): Promise<ReviewRequest | null> {
+  if (!isId(id)) return null
+  const { data, error } = await database().from(table).select("*").eq("id", id).maybeSingle()
+  if (error) throw new Error("신청 내용을 불러오지 못했어요.")
+  return data
+}
+
+export async function listRequests(page: number, category?: string) {
+  const first = (page - 1) * pageSize
+  let query = database().from(table).select("*", { count: "exact" })
+  if (category) query = query.eq("category", category)
+  const { data, count, error } = await query
+    .order("created_at", { ascending: false }).order("id", { ascending: false })
+    .range(first, first + pageSize - 1)
+  if (error || count === null) throw new Error("신청 목록을 불러오지 못했어요.")
+  return { rows: data as ReviewRequest[], count }
+}

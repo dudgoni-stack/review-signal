@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { navItems, site } from "@/content/landing"
 
 export function SiteHeader() {
@@ -20,11 +21,11 @@ export function SiteHeader() {
         </nav>
 
         <div className="rs-header-actions">
-          <a href="#lookup" className="rs-chip-link">
-            리포트 조회
-          </a>
+          <Link href="/requests" className="rs-chip-link">
+            신청 목록
+          </Link>
           <a href="#apply" className="rs-header-cta">
-            첫 리포트 무료 신청
+            후기 검토 신청
           </a>
         </div>
       </div>

@@ -1,4 +1,4 @@
-@import "tailwindcss";
+
 
 @layer base {
   button:not(:disabled),
@@ -13,14 +13,14 @@
        - 320px min:      1rem = 13.1282px (24.375rem = 320px)
        - 440px+ & PC:    1rem = 18.0513px (24.375rem = 440px centered, sides empty)
        ===================================================================== */
-    html {
+    html:has(.mobile-shell) {
       font-size: clamp(13.1282px, calc(100vw * 16 / 390), 18.0513px);
       background-color: #E4E8EE;
       color: #191F28;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
-    body {
+    body:has(.mobile-shell) {
       font-family: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #E4E8EE;
       min-height: 100dvh;
@@ -48,7 +48,7 @@
     }
 
     @media (min-width: 520px) {
-      body {
+      body:has(.mobile-shell) {
         padding: 1.35rem 1rem;
         display: flex;
         flex-direction: column;

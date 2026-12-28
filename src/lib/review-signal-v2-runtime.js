@@ -1078,6 +1078,7 @@ export function mountReviewSignalV2(container, markup) {
       document.getElementById("p2Thumb").src = p.thumb;
       document.getElementById("p2Thumb").alt = p.name;
       document.getElementById("p2Title").textContent = p.name;
+      document.getElementById("p2RequestLink").href = "/requests/new?product=" + encodeURIComponent(p.name);
       document.getElementById("p2SpecSub").textContent = p.specText;
       document.getElementById("p2MallStar").textContent = "쇼핑몰 " + p.mallStar;
 

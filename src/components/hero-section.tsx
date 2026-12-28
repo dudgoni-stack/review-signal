@@ -9,7 +9,7 @@ export function HeroSection() {
           <div className="rs-hero-copy">
             <div className="rs-hero-eyebrow">
               <span className="rs-eyebrow-dot" aria-hidden="true" />
-              <span>후기를 읽는 새로운 기준 · 첫 상품 1건 무료</span>
+              <span>후기를 읽는 새로운 기준 · 무료 검토 신청</span>
             </div>
 
             <h1 id="hero-heading" className="rs-hero-title">
@@ -35,13 +35,13 @@ export function HeroSection() {
               </li>
               <li>
                 <CheckCircle2 aria-hidden="true" />
-                <span>로그인 없이 48시간 내 전달 목표</span>
+                <span>로그인 없이 신청 내역 확인</span>
               </li>
             </ul>
 
             <div className="rs-hero-actions">
               <a href="#apply" className="rs-btn-hero-primary">
-                <span>첫 리포트 무료로 신청하기</span>
+                <span>무료 검토 신청하기</span>
                 <ArrowRight aria-hidden="true" />
               </a>
               <a href="#showcase" className="rs-btn-hero-secondary">

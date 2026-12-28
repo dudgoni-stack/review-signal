@@ -9,8 +9,6 @@ export const site = {
 export const SURVEY_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSf3KLLzAEddRndMaey9nP-y7NGn_AtaBh36Zwxm7ZJDP7syDQ/viewform"
 
-export const DEMO_RECEIPT_CODE = "RS-EX-1103"
-
 export const categories = ["건강기능식품", "이너뷰티", "화장품·기타"] as const
 
 export type Category = (typeof categories)[number]
@@ -53,12 +51,12 @@ export const processSteps = [
     title: "상품을 보내 주세요",
     subtitle: "링크 또는 상품명 중 하나면 충분해요",
     description:
-      "로그인이나 회원가입 없이 고민 중인 상품 페이지 링크 또는 정확한 상품명만 입력하면 첫 상품 1건을 무료로 접수할 수 있습니다.",
+      "로그인이나 회원가입 없이 고민 중인 상품 페이지 링크 또는 정확한 상품명만 입력하면 무료로 검토를 신청할 수 있습니다.",
   },
   {
     step: "02",
-    title: "운영자가 원문을 검토해요",
-    subtitle: "최근 후기 최대 100건 · 48시간 이내 목표",
+    title: "원문을 대조하는 기준을 확인해요",
+    subtitle: "리포트 검토 기준 · 최근 후기 최대 100건",
     description:
       "중복·범위 밖 후기를 먼저 걸러 유효 후기를 확정한 뒤, 반복되는 표현 구절과 특정 날짜 작성 시점 집중 여부를 원문과 대조합니다.",
   },
@@ -270,37 +268,6 @@ export const reportScenarios: ReadonlyArray<ReportScenario> = [
   },
 ] as const
 
-export const lookupTimeline = [
-  {
-    step: "01",
-    title: "상품 확인",
-    state: "완료",
-    detail: "데일리 프로바이오틱스 30포 · 판매처 A 상품 식별 완료",
-    status: "done",
-  },
-  {
-    step: "02",
-    title: "후기 수집",
-    state: "완료",
-    detail: "최근 2개월 후기 80건 확보 및 중복 8건 분리",
-    status: "done",
-  },
-  {
-    step: "03",
-    title: "원문 대조",
-    state: "진행 중",
-    detail: "운영자가 반복 표현 및 작성 시점 집중 구간 원문 대조 중",
-    status: "active",
-  },
-  {
-    step: "04",
-    title: "리포트 전달",
-    state: "대기",
-    detail: "접수 후 48시간 이내 전달 목표 · 지연 시 새 예정일 안내",
-    status: "pending",
-  },
-] as const
-
 export const faqItems = [
   {
     id: "faq-1",
@@ -324,6 +291,6 @@ export const faqItems = [
     id: "faq-4",
     question: "지금 랜딩 페이지에서 신청하면 실제 리포트나 결제가 진행되나요?",
     answer:
-      "현재 랜딩 페이지의 상품 신청·접수번호 조회 영역은 서비스 흐름을 즉시 체험해 보실 수 있도록 구성된 예시 데모이며 실제 분석 API를 호출하거나 결제를 진행하지 않습니다. 실제 초기 체험 및 다음 리포트(예정가 1,900원) 사전 알림 신청은 하단 공식 설문 폼을 통해 접수하고 있습니다.",
+      "신청한 상품 정보와 첨부 이미지는 실제로 저장돼요. 현재는 신청 관리까지 제공하며 리포트는 예시로 체험할 수 있어요. 결제 없이 다음 리포트 사전 신청과 의견은 하단 설문으로 받습니다.",
   },
 ] as const

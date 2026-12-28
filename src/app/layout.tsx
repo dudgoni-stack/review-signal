@@ -1,50 +1,39 @@
-import type { Metadata, Viewport } from "next"
+import type { Metadata } from "next"
 import { Analytics } from "@vercel/analytics/next"
 
-import "./v2-app.css"
+import { site } from "@/content/landing"
+
+import "./globals.css"
+import "./review-signal.css"
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ??
   (process.env.VERCEL_URL
     ? `https://${process.env.VERCEL_URL}`
-    : "https://review-signal-landing.vercel.app")
-
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  maximumScale: 5,
-  themeColor: "#F2F4F6",
-}
+    : "http://localhost:3000")
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "리뷰시그널 — AI 리뷰 진위 분석 · 최저가 비교",
-  description:
-    "협찬·AI 허수 후기를 분리해 진짜 리뷰 신뢰지수와 4구간 상품 추천지수를 계산하고 최저가 판매처까지 한 번에 연결하는 모바일 쇼핑 웹앱",
+  title: `${site.title} | ${site.name}`,
+  description: site.description,
   icons: { icon: "/favicon.svg" },
   openGraph: {
-    title: "리뷰시그널 — AI 리뷰 진위 분석 · 최저가 비교",
-    description:
-      "협찬·AI 허수 후기를 분리해 진짜 리뷰 신뢰지수와 4구간 상품 추천지수를 계산하고 최저가 판매처까지 연결합니다.",
+    title: `${site.title} | ${site.name}`,
+    description: site.description,
     locale: "ko_KR",
     type: "website",
-    siteName: "리뷰시그널",
+    siteName: site.name,
   },
   twitter: {
     card: "summary_large_image",
-    title: "리뷰시그널 — AI 리뷰 진위 분석 · 최저가 비교",
-    description:
-      "협찬·AI 허수 후기를 분리해 진짜 리뷰 신뢰지수와 4구간 상품 추천지수를 계산하고 최저가 판매처까지 연결합니다.",
+    title: `${site.title} | ${site.name}`,
+    description: site.description,
   },
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko">
+    <html lang="ko" className="scroll-smooth">
       <head>
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         <link

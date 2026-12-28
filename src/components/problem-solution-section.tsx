@@ -42,7 +42,7 @@ export function ProblemSolutionSection() {
             </div>
             <span className="rs-goal-chip">
               <Sparkles aria-hidden="true" />
-              첫 리포트 무료 · 48시간 이내 목표
+              무료 신청 · 등록 내용 확인
             </span>
           </div>
 

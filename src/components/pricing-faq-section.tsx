@@ -30,7 +30,7 @@ export function PricingFaqSection() {
           <div className="rs-pricing-grid">
             <article className="rs-price-card is-free">
               <div className="rs-price-top">
-                <span className="rs-price-pill mint">첫 리포트 체험</span>
+                <span className="rs-price-pill mint">무료 검토 신청</span>
                 <h3>첫 상품 1건</h3>
                 <div className="rs-price-amount">
                   <strong>무료</strong>
@@ -53,12 +53,12 @@ export function PricingFaqSection() {
                 </li>
                 <li>
                   <Check aria-hidden="true" />
-                  <span>접수 후 48시간 이내 리포트 전달 목표</span>
+                  <span>신청 내용 확인 및 수정·삭제</span>
                 </li>
               </ul>
 
               <a href="#apply" className="rs-price-cta-light">
-                위에서 무료 신청 흐름 체험하기
+                무료 검토 신청하기
               </a>
             </article>
 
@@ -143,7 +143,7 @@ export function PricingFaqSection() {
             </div>
             <p>
               흩어진 후기 속 반복 표현과 작성 시점 신호를 원문 근거와 함께 정리합니다.
-              <br />이 페이지에 표시된 건수, 원문 문장, 접수번호는 서비스 이해를 돕기 위한
+              <br />리포트에 표시된 건수와 원문 문장은 서비스 이해를 돕기 위한
               예시입니다.
             </p>
             <p className="rs-footer-ethics">

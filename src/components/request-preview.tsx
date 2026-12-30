@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import type { ReviewRequest } from "@/lib/requests"
+import { requestHref, type RequestFilters } from "@/lib/request-filters"
 
 type Draft = Pick<ReviewRequest, "product" | "category"> & {
   image?: File
@@ -11,8 +12,8 @@ type Draft = Pick<ReviewRequest, "product" | "category"> & {
 
 type Preview = {
   rows: ReviewRequest[]
-  save: (draft: Draft, previous?: ReviewRequest) => Promise<string>
-  remove: (row: ReviewRequest) => void
+  save: (draft: Draft, filters: RequestFilters, previous?: ReviewRequest) => Promise<{ error: string; href?: string }>
+  remove: (row: ReviewRequest, filters: RequestFilters) => void
 }
 
 const PreviewContext = createContext<Preview | null>(null)
@@ -36,13 +37,13 @@ export function RequestPreview({ children }: { children: ReactNode }) {
     if (path && images.current.delete(path)) URL.revokeObjectURL(path)
   }
 
-  async function save(draft: Draft, previous?: ReviewRequest) {
+  async function save(draft: Draft, filters: RequestFilters, previous?: ReviewRequest) {
     const id = previous?.id ?? crypto.randomUUID()
     const now = new Date().toISOString()
     let image_path = draft.removeImage ? null : previous?.image_path ?? null
     if (draft.image) {
       const bitmap = await createImageBitmap(draft.image).catch(() => null)
-      if (!bitmap) return "이미지를 읽을 수 없어요. 다른 파일을 선택해 주세요."
+      if (!bitmap) return { error: "이미지를 읽을 수 없어요. 다른 파일을 선택해 주세요." }
       bitmap.close()
       image_path = URL.createObjectURL(draft.image)
       images.current.add(image_path)
@@ -53,20 +54,20 @@ export function RequestPreview({ children }: { children: ReactNode }) {
       created_at: previous?.created_at ?? now, updated_at: now,
     }
     setRows(current => previous ? current.map(item => item.id === id ? row : item) : [row, ...current])
-    router.push("/requests/" + id + (previous ? "?saved=updated" : "?saved=created"))
-    return ""
+    return { error: "", href: requestHref("/requests/" + id, filters, previous ? "updated" : "created") }
   }
 
-  function remove(row: ReviewRequest) {
+  function remove(row: ReviewRequest, filters: RequestFilters) {
     release(row.image_path)
     setRows(current => current.filter(item => item.id !== row.id))
-    router.replace("/requests?deleted=1")
+    router.replace(requestHref("/requests", filters, "deleted"))
   }
 
   return (
     <PreviewContext.Provider value={{ rows, save, remove }}>
-      <div className="request-notice mb-6" role="note">
-        <strong>신청 화면 체험</strong> · 이 탭에서만 확인할 수 있어요. 새로고침하거나 신청 화면을 나가면 입력한 내용과 이미지가 사라져요.
+      <div className="request-notice" role="note">
+        <strong>체험 모드</strong>
+        <span>새로고침하거나 신청 화면을 나가면 입력한 내용이 사라져요.</span>
       </div>
       {children}
     </PreviewContext.Provider>

@@ -1,6 +1,7 @@
 import "server-only"
 import { createClient } from "@supabase/supabase-js"
 import { isId, pageSize, type ReviewRequest } from "./requests"
+import type { RequestFilters } from "./request-filters"
 
 export const bucket = "review-evidence"
 export const table = "review_requests"
@@ -25,12 +26,17 @@ export async function getRequest(id: string): Promise<ReviewRequest | null> {
   return data
 }
 
-export async function listRequests(page: number, category?: string) {
+export async function listRequests({ page, q, category, oldest }: RequestFilters) {
   const first = (page - 1) * pageSize
   let query = database().from(table).select("*", { count: "exact" })
   if (category) query = query.eq("category", category)
+  if (q) {
+    // LIKE 와 PostgREST의 와일드카드 확장을 막아 검색어를 그대로 비교한다.
+    const literal = q.replace(/[\\%_*]/g, "\\$&")
+    query = query.ilike("product", "%" + literal + "%")
+  }
   const { data, count, error } = await query
-    .order("created_at", { ascending: false }).order("id", { ascending: false })
+    .order("created_at", { ascending: oldest }).order("id", { ascending: oldest })
     .range(first, first + pageSize - 1)
   if (error || count === null) throw new Error("신청 목록을 불러오지 못했어요.")
   return { rows: data as ReviewRequest[], count }

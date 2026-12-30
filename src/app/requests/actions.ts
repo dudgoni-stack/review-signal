@@ -4,10 +4,11 @@ import sharp from "sharp"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { categories } from "@/content/landing"
+import { requestHref, submittedFilters } from "@/lib/request-filters"
 import { fileLimit, isId, validateImage, validateProduct } from "@/lib/requests"
 import { bucket, database, getRequest, table } from "@/lib/requests-db"
 
-type FormState = { error: string }
+type FormState = { error: string; href?: string }
 type EditVersion = { id: string; updated_at: string }
 const conflict = "다른 곳에서 수정하거나 삭제한 신청이에요. 새로고침 후 확인해 주세요."
 
@@ -76,7 +77,10 @@ export async function saveRequest(edit: EditVersion | null, form: FormData): Pro
   }
   revalidatePath("/requests")
   revalidatePath("/requests/" + id)
-  redirect("/requests/" + id + (edit ? "?saved=updated" : "?saved=created"))
+  return {
+    error: "",
+    href: requestHref("/requests/" + id, submittedFilters(form), edit ? "updated" : "created"),
+  }
 }
 
 export async function deleteRequest(edit: EditVersion, _: FormState, form: FormData): Promise<FormState> {
@@ -92,5 +96,5 @@ export async function deleteRequest(edit: EditVersion, _: FormState, form: FormD
   }
   revalidatePath("/requests")
   revalidatePath("/requests/" + edit.id)
-  redirect("/requests?deleted=1")
+  redirect(requestHref("/requests", submittedFilters(form), "deleted"))
 }

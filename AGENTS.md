@@ -15,7 +15,7 @@
 - `/`에서 `/requests/new`와 `/requests`로 이동한다. `/explore`의 예시 리포트도 상품명을 채워 신청서를 연다. 리포트 예시와 실제 신청 내역을 구분한다.
 - `public.review_requests`는 `id uuid` 기본 키, `product text`, `category text`, `created_at`·`updated_at timestamptz` 필수, `image_path text` 선택이다. 최초 생성 시각은 DB에서, 수정 시각은 서버에서 지정한다.
 - 서버 전용 `SUPABASE_URL`, `SUPABASE_SECRET_KEY`를 사용한다. 키는 클라이언트 번들, 로그, 문서, 커밋에 넣지 않는다. 미션 6은 공유 테스트 데이터만 취급한다. 개인정보를 받지 않고 로그인·사용자별 정책은 미션 7에서 다룬다.
-- `src/lib/requests.ts`의 입력 검증을 서버에서 반복한다. 쓰기는 `src/app/requests/actions.ts`에서 처리한다. 수정과 삭제 시 기존 수정 시각을 대조한다. 조회는 최신순 8건씩, 분류 필터를 지원한다.
+- `src/lib/requests.ts`의 입력 검증을 서버에서 반복한다. 쓰기는 `src/app/requests/actions.ts`에서 처리한다. 수정과 삭제 시 기존 수정 시각을 대조한다. 조회는 8건씩, 상품명·링크 검색과 분류 필터, 최신순·오래된 순 정렬을 지원한다. 목록 조건은 `src/lib/request-filters.ts`에서 검증하고 상세·수정·삭제 링크에 유지한다.
 - `review-evidence`는 비공개 버킷이다. 2MB 이하 JPG·PNG·WebP 1개를 검증하고 메타데이터를 제거한 WebP만 저장한다. 첨부 조회는 해당 신청의 저장된 경로만 사용한다. 교체·삭제 시 이전 파일을 정리한다.
 - 배포는 `v2-app` 프리뷰만 대상으로 한다. 실데이터 QA는 별도 테스트 신청을 만든 뒤 해당 신청만 지운다. 결과는 README에 기록한다.
 

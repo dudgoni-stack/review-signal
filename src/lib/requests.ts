@@ -18,7 +18,7 @@ export function validateProduct(value: string) {
   const product = value.trim()
   if (!product) return { error: "상품명 또는 상품 링크를 입력해 주세요." }
   if (product.length > 300) return { error: "상품명과 링크는 300자 이내로 입력해 주세요." }
-  if (/^(?:[a-z]+:|www\.)|[./]\/|\.[a-z]{2,}(?:\/|$)/i.test(product) || product.includes("://")) {
+  if (/^(?:[a-z]+:|www\.|https?\s*\/)|[./]\/|\.[a-z]{2,}(?:\/|$)/i.test(product) || product.includes("://")) {
     try {
       const url = new URL(product)
       if (!/^https?:\/\//i.test(product) || !url.hostname.includes(".") || url.username || url.password) {
@@ -43,7 +43,8 @@ export function validateProduct(value: string) {
 export function validateImage(file?: File) {
   if (!file) return ""
   if (!acceptedTypes.includes(file.type)) return "JPG, PNG, WebP 이미지만 첨부할 수 있어요."
-  if (file.size === 0 || file.size > fileLimit) return "2MB 이하의 이미지를 선택해 주세요."
+  if (file.size === 0) return "빈 파일이에요. 다른 이미지를 선택해 주세요."
+  if (file.size > fileLimit) return "2MB 이하의 이미지를 선택해 주세요."
   return ""
 }
 

@@ -5,11 +5,16 @@ export type ReviewRequest = {
   product: string
   category: Category
   image_path: string | null
+  extra_images: string[]
   created_at: string
   updated_at: string
 }
 
+export type Likes = { count: number; liked: boolean }
+
 export const pageSize = 8
+export const imageLimit = 3
+export const totalFileLimit = 4 * 1024 * 1024
 export const fileLimit = 2 * 1024 * 1024
 export const acceptedTypes = ["image/png", "image/jpeg", "image/webp"]
 export const isId = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
@@ -40,8 +45,23 @@ export function validateProduct(value: string) {
   return { product }
 }
 
-export function validateImage(file?: File) {
-  if (!file) return ""
+export function imagePaths(row: Pick<ReviewRequest, "image_path" | "extra_images">) {
+  return row.image_path ? [row.image_path, ...row.extra_images] : []
+}
+
+export function validateImages(files: File[], kept: number) {
+  if (kept + files.length > imageLimit) return "이미지는 최대 3장까지 첨부할 수 있어요."
+  for (const file of files) {
+    const error = validateImage(file)
+    if (error) return error
+  }
+  if (files.reduce((size, file) => size + file.size, 0) > totalFileLimit) {
+    return "새로 첨부하는 이미지의 합계는 4MB 이하여야 해요."
+  }
+  return ""
+}
+
+function validateImage(file: File) {
   if (!acceptedTypes.includes(file.type)) return "JPG, PNG, WebP 이미지만 첨부할 수 있어요."
   if (file.size === 0) return "빈 파일이에요. 다른 이미지를 선택해 주세요."
   if (file.size > fileLimit) return "2MB 이하의 이미지를 선택해 주세요."

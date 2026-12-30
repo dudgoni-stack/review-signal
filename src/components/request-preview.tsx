@@ -2,12 +2,12 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
-import type { ReviewRequest } from "@/lib/requests"
+import { imagePaths, type ReviewRequest } from "@/lib/requests"
 import { requestHref, type RequestFilters } from "@/lib/request-filters"
 
 type Draft = Pick<ReviewRequest, "product" | "category"> & {
-  image?: File
-  removeImage: boolean
+  files: File[]
+  kept: string[]
 }
 
 type Preview = {
@@ -40,17 +40,20 @@ export function RequestPreview({ children }: { children: ReactNode }) {
   async function save(draft: Draft, filters: RequestFilters, previous?: ReviewRequest) {
     const id = previous?.id ?? crypto.randomUUID()
     const now = new Date().toISOString()
-    let image_path = draft.removeImage ? null : previous?.image_path ?? null
-    if (draft.image) {
-      const bitmap = await createImageBitmap(draft.image).catch(() => null)
+    for (const file of draft.files) {
+      const bitmap = await createImageBitmap(file).catch(() => null)
       if (!bitmap) return { error: "이미지를 읽을 수 없어요. 다른 파일을 선택해 주세요." }
       bitmap.close()
-      image_path = URL.createObjectURL(draft.image)
-      images.current.add(image_path)
     }
-    if (previous && image_path !== previous.image_path) release(previous.image_path)
+    const added = draft.files.map(file => {
+      const url = URL.createObjectURL(file)
+      images.current.add(url)
+      return url
+    })
+    if (previous) imagePaths(previous).filter(path => !draft.kept.includes(path)).forEach(release)
+    const [image_path = null, ...extra_images] = [...draft.kept, ...added]
     const row = {
-      id, product: draft.product, category: draft.category, image_path,
+      id, product: draft.product, category: draft.category, image_path, extra_images,
       created_at: previous?.created_at ?? now, updated_at: now,
     }
     setRows(current => previous ? current.map(item => item.id === id ? row : item) : [row, ...current])
@@ -58,7 +61,7 @@ export function RequestPreview({ children }: { children: ReactNode }) {
   }
 
   function remove(row: ReviewRequest, filters: RequestFilters) {
-    release(row.image_path)
+    imagePaths(row).forEach(release)
     setRows(current => current.filter(item => item.id !== row.id))
     router.replace(requestHref("/requests", filters, "deleted"))
   }

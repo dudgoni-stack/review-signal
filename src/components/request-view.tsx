@@ -3,20 +3,21 @@
 import Link from "next/link"
 import { ArrowLeft, ArrowUpRight, CalendarDays, CheckCircle2, Pencil } from "lucide-react"
 import { Card } from "@/components/ui/card"
-import { RequestImage, DeleteRequest } from "@/components/request-detail"
+import { RequestImage, DeleteRequest, LikeButton } from "@/components/request-detail"
 import { RequestForm } from "@/components/request-form"
 import { useRequestPreview } from "@/components/request-preview"
-import { formatDate, type ReviewRequest } from "@/lib/requests"
+import { formatDate, imagePaths, type Likes, type ReviewRequest } from "@/lib/requests"
 import { requestHref, type RequestFilters } from "@/lib/request-filters"
 import NotFound from "@/app/requests/not-found"
 
-type Props = { id: string; record?: ReviewRequest; saved?: string; edit?: boolean; filters: RequestFilters }
+type Props = { id: string; record?: ReviewRequest; likes?: Likes; saved?: string; edit?: boolean; filters: RequestFilters }
 
-export function RequestView({ id, record, saved, edit, filters }: Props) {
+export function RequestView({ id, record, likes, saved, edit, filters }: Props) {
   const preview = useRequestPreview()
   const row = record ?? preview?.rows.find(item => item.id === id)
   if (!row) return <NotFound />
   if (edit) return <RequestForm key={row.updated_at} record={row} filters={filters} />
+  const paths = imagePaths(row)
   const isLink = /^https?:\/\//i.test(row.product)
   return (
     <>
@@ -32,7 +33,10 @@ export function RequestView({ id, record, saved, edit, filters }: Props) {
       )}
       <Card className="request-card request-detail">
         <div className="request-info">
-          <div><span className="rs-free-badge">{row.category}</span></div>
+          <div className="request-summary">
+            <span className="rs-free-badge">{row.category}</span>
+            {likes && <LikeButton key={row.id} id={row.id} initial={likes} />}
+          </div>
           <h2 className="request-product">{row.product}</h2>
           {isLink && (
             <a href={row.product} rel="noopener noreferrer" target="_blank" className="request-nav text-primary">
@@ -47,8 +51,14 @@ export function RequestView({ id, record, saved, edit, filters }: Props) {
           </dl>
         </div>
         <div className="request-evidence">
-          <h3 className="rs-label">참고 이미지</h3>
-          <RequestImage key={row.image_path} row={row} />
+          <h3 className="rs-label">참고 이미지{paths.length > 0 && ` · ${paths.length}장`}</h3>
+          {paths.length < 2 ? <RequestImage key={row.image_path} row={row} /> : (
+            <ul className="request-gallery" aria-label="참고 이미지 목록">
+              {paths.map((path, index) => (
+                <li key={path}><RequestImage row={row} path={path} index={index} /></li>
+              ))}
+            </ul>
+          )}
         </div>
         <div className="request-actions">
           <Link className="rs-primary-btn" href={requestHref("/requests/" + row.id + "/edit", filters)}><Pencil size={17} /> 수정하기</Link>

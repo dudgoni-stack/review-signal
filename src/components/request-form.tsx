@@ -8,7 +8,7 @@ import { ArrowRight, Check, ImagePlus, Link2, Package, RotateCcw, X } from "luci
 import { saveRequest } from "@/app/requests/actions"
 import { categories } from "@/content/landing"
 import { filterParams, requestHref, type RequestFilters } from "@/lib/request-filters"
-import { acceptedTypes, validateImage, validateProduct, type ReviewRequest } from "@/lib/requests"
+import { acceptedTypes, imageLimit, imagePaths, validateImages, validateProduct, type ReviewRequest } from "@/lib/requests"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -25,41 +25,61 @@ export function RequestForm({ record, initialProduct = "", filters }: Props) {
   const router = useRouter()
   const [product, setProduct] = useState(record?.product ?? initialProduct)
   const [category, setCategory] = useState<string>(record?.category ?? filters.category ?? "")
-  const [attachment, setAttachment] = useState<Attachment>()
-  const [removeImage, setRemoveImage] = useState(false)
+  const [attachments, setAttachments] = useState<Attachment[]>([])
+  const [removed, setRemoved] = useState<string[]>([])
+  const [broken, setBroken] = useState<string[]>([])
+  const urls = useRef(new Set<string>())
   const [errors, setErrors] = useState({ product: "", category: "", image: "", save: "" })
   const imageInput = useRef<HTMLInputElement>(null)
   const requestId = useRef<string | null>(null)
   const busy = useRef(false)
   const [pending, startTransition] = useTransition()
-  const file = attachment?.file
-  const hasImage = Boolean(record?.image_path && !removeImage)
+  const originals = record ? imagePaths(record) : []
+  const kept = originals.filter(path => !removed.includes(path))
+  const count = kept.length + attachments.length
+  const files = attachments.map(item => item.file)
+  const imageError = broken.length ? "이미지를 읽을 수 없어요. 해당 사진을 빼고 다시 선택해 주세요." : errors.image
   const looksLikeLink = /^https?:\/\//i.test(product.trim())
   const backHref = requestHref(record ? "/requests/" + record.id : "/requests", filters)
 
   useEffect(() => {
-    if (attachment) return () => URL.revokeObjectURL(attachment.url)
-  }, [attachment])
+    const previews = urls.current
+    return () => {
+      previews.forEach(url => URL.revokeObjectURL(url))
+      previews.clear()
+    }
+  }, [])
 
   function resetDraft() {
     setProduct(record?.product ?? initialProduct)
     setCategory(record?.category ?? filters.category ?? "")
-    setAttachment(undefined)
-    setRemoveImage(false)
+    urls.current.forEach(url => URL.revokeObjectURL(url))
+    urls.current.clear()
+    setAttachments([])
+    setRemoved([])
+    setBroken([])
     setErrors({ product: "", category: "", image: "", save: "" })
     requestId.current = null
   }
 
-  function selectFile(chosen?: File) {
-    if (!chosen) return
-    const error = validateImage(chosen)
+  function selectFiles(chosen: File[]) {
+    const error = validateImages([...files, ...chosen], kept.length)
     setErrors(current => ({ ...current, image: error, save: "" }))
-    if (!error) {
-      setAttachment({ file: chosen, url: URL.createObjectURL(chosen) })
-      setRemoveImage(false)
-    }
-    // 같은 파일을 다시 선택할 수 있게 하고, 제출 시 검증한 파일만 사용한다.
-    if (imageInput.current) imageInput.current.value = ""
+    if (error) return
+    const added = chosen.map(file => {
+      const url = URL.createObjectURL(file)
+      urls.current.add(url)
+      return { file, url }
+    })
+    setAttachments(current => [...current, ...added])
+  }
+
+  function discard(url: string) {
+    URL.revokeObjectURL(url)
+    urls.current.delete(url)
+    setAttachments(current => current.filter(item => item.url !== url))
+    setBroken(current => current.filter(item => item !== url))
+    setErrors(current => ({ ...current, image: "", save: "" }))
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -74,15 +94,16 @@ export function RequestForm({ record, initialProduct = "", filters }: Props) {
       save: "",
     }
     setErrors(problems)
-    if (!value.product || !selected || problems.image) {
+    if (!value.product || !selected || imageError) {
       const field = !value.product ? "product" : !selected ? "category" : "image"
       event.currentTarget.querySelector<HTMLInputElement>('input[name="' + field + '"]')?.focus()
       return
     }
-    const draft = { product: value.product, category: selected, image: file, removeImage }
+    const draft = { product: value.product, category: selected, files, kept }
     const form = new FormData(event.currentTarget)
-    if (file) form.set("image", file)
-    else form.delete("image")
+    form.delete("image")
+    files.forEach(file => form.append("image", file))
+    kept.forEach(path => form.append("keepImage", path))
     form.set("filters", filterParams(filters).toString())
     if (!record && !preview) {
       requestId.current ??= crypto.randomUUID()
@@ -100,6 +121,8 @@ export function RequestForm({ record, initialProduct = "", filters }: Props) {
         // Next.js가 이전 화면을 재사용해도 다음 신청서에 사진이나 상품 정보가 남지 않도록 한다.
         resetDraft()
         router.push(result.href)
+      } catch {
+        setErrors(current => ({ ...current, save: "연결을 확인한 뒤 다시 저장해 주세요." }))
       } finally {
         busy.current = false
       }
@@ -157,34 +180,60 @@ export function RequestForm({ record, initialProduct = "", filters }: Props) {
             </fieldset>
             <div>
               <Label htmlFor={prefix + "image"} className="rs-label">참고 이미지 <span>선택</span></Label>
-              <Input className="sr-only" ref={imageInput} name="image" id={prefix + "image"} type="file"
-                accept={acceptedTypes.join(",")} aria-describedby={prefix + "image-hint"} aria-invalid={Boolean(errors.image)}
-                onChange={event => selectFile(event.target.files?.[0])} />
+              <input className="sr-only" ref={imageInput} name="image" id={prefix + "image"} type="file" multiple
+                accept={acceptedTypes.join(",")} aria-describedby={prefix + "image-hint"} aria-invalid={Boolean(imageError)}
+                onChange={event => {
+                  selectFiles(Array.from(event.currentTarget.files ?? []))
+                  event.currentTarget.value = ""
+                }} />
               <div className="request-upload">
-                {attachment ? (
-                  <Image src={attachment.url} alt="선택한 이미지 미리보기" width={80} height={80} unoptimized
-                    onError={() => setErrors(current => ({ ...current, image: "이미지를 읽을 수 없어요. 다른 파일을 선택해 주세요." }))} />
-                ) : hasImage && record ? <RequestImage row={record} thumbnail /> : <ImagePlus size={24} aria-hidden="true" />}
+                <ImagePlus size={24} aria-hidden="true" />
                 <div className="request-file-info">
-                  <strong>{file?.name ?? (hasImage ? "기존 이미지" : removeImage ? "저장하면 이미지가 삭제돼요" : "이미지 첨부")}</strong>
-                  <span id={prefix + "image-hint"}>JPG, PNG, WebP · 최대 2MB</span>
+                  <strong>이미지 {count} / {imageLimit}장</strong>
+                  <span id={prefix + "image-hint"}>JPG, PNG, WebP · 장당 2MB, 새 첨부 합계 4MB까지</span>
                 </div>
-                <button type="button" className="request-file-button" onClick={() => imageInput.current?.click()}>
-                  {hasImage || file ? "교체" : "파일 선택"}
+                <button type="button" className="request-file-button" disabled={count === imageLimit}
+                  onClick={() => imageInput.current?.click()}>
+                  {count ? "사진 추가" : "파일 선택"}
                 </button>
               </div>
-              {errors.image && <p className="rs-error-text" role="alert">{errors.image}</p>}
-              {(file || hasImage || removeImage || errors.image) && (
-                <button className="request-file-reset" type="button" onClick={() => {
-                  if (file || errors.image) setAttachment(undefined)
-                  else setRemoveImage(!removeImage)
-                  setErrors(current => ({ ...current, image: "", save: "" }))
-                }}>
-                  {removeImage ? <RotateCcw size={15} /> : <X size={15} />}
-                  {file || errors.image ? "첨부 취소" : removeImage ? "삭제 취소" : "기존 이미지 삭제"}
+              {count > 0 && (
+                <ul className="request-gallery" aria-label="첨부 이미지 미리보기">
+                  {record && kept.map((path, index) => (
+                    <li key={path}>
+                      <RequestImage row={record} path={path} index={index} thumbnail />
+                      <button type="button" aria-label={`기존 이미지 ${index + 1} 삭제`} onClick={() => {
+                        setRemoved(current => [...current, path])
+                        setErrors(current => ({ ...current, image: "", save: "" }))
+                      }}><X size={17} /></button>
+                    </li>
+                  ))}
+                  {attachments.map(({ url, file }, index) => (
+                    <li key={url}>
+                      <Image src={url} alt={`선택한 이미지 ${kept.length + index + 1} 미리보기`} width={200} height={200}
+                        unoptimized onError={() => setBroken(current => [...current, url])} />
+                      <button type="button" aria-label={`첨부 취소 · ${file.name}`} onClick={() => discard(url)}>
+                        <X size={17} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {imageError && <p className="rs-error-text" role="alert">{imageError}</p>}
+              {errors.image && (
+                <button type="button" className="request-file-reset" onClick={() => setErrors(current => ({ ...current, image: "" }))}>
+                  확인
                 </button>
               )}
-              {removeImage && <input type="hidden" name="removeImage" value="yes" />}
+              {removed.length > 0 && (
+                <button type="button" className="request-file-reset" disabled={count + removed.length > imageLimit}
+                  onClick={() => {
+                    setRemoved([])
+                    setErrors(current => ({ ...current, image: "", save: "" }))
+                  }}>
+                  <RotateCcw size={15} /> 삭제 취소 ({removed.length}장)
+                </button>
+              )}
             </div>
           </fieldset>
           {errors.save && <p className="rs-error-text" role="alert">{errors.save}</p>}

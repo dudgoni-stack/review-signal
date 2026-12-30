@@ -2,7 +2,7 @@ import { Suspense } from "react"
 import { notFound } from "next/navigation"
 import { RequestView } from "@/components/request-view"
 import { isId } from "@/lib/requests"
-import { getRequest, hasStorage } from "@/lib/requests-db"
+import { getLikes, getRequest, getVisitor, hasStorage } from "@/lib/requests-db"
 import { requestFilters, type RequestQuery } from "@/lib/request-filters"
 import Loading from "../loading"
 
@@ -22,5 +22,6 @@ async function Details({ params, searchParams, edit }: Props) {
   if (!isId(id)) notFound()
   const record = hasStorage() ? await getRequest(id) : undefined
   if (record === null) notFound()
-  return <RequestView id={id} record={record} saved={query.saved} edit={edit} filters={requestFilters(query)} />
+  const likes = record && !edit ? await getLikes(id, await getVisitor()) : undefined
+  return <RequestView id={id} record={record} likes={likes} saved={query.saved} edit={edit} filters={requestFilters(query)} />
 }

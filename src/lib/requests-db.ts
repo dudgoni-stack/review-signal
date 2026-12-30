@@ -1,4 +1,6 @@
 import "server-only"
+import { cache } from "react"
+import { cookies } from "next/headers"
 import { createClient } from "@supabase/supabase-js"
 import { isId, pageSize, type ReviewRequest } from "./requests"
 import type { RequestFilters } from "./request-filters"
@@ -19,11 +21,30 @@ export function database() {
   })
 }
 
-export async function getRequest(id: string): Promise<ReviewRequest | null> {
+export const getRequest = cache(async (id: string): Promise<ReviewRequest | null> => {
   if (!isId(id)) return null
   const { data, error } = await database().from(table).select("*").eq("id", id).maybeSingle()
   if (error) throw new Error("신청 내용을 불러오지 못했어요.")
   return data
+})
+
+export const likesTable = "review_request_likes"
+export const visitorCookie = "rs_visitor"
+
+export async function getVisitor() {
+  const visitor = (await cookies()).get(visitorCookie)?.value
+  return visitor && isId(visitor) ? visitor : undefined
+}
+
+export async function getLikes(id: string, visitor?: string) {
+  const db = database()
+  const likes = db.from(likesTable)
+  const [total, own] = await Promise.all([
+    likes.select("request_id", { count: "exact", head: true }).eq("request_id", id),
+    visitor ? likes.select("request_id").eq("request_id", id).eq("visitor_id", visitor).maybeSingle() : null,
+  ])
+  if (total.error || total.count === null || own?.error) throw new Error("좋아요를 불러오지 못했어요.")
+  return { count: total.count, liked: Boolean(own?.data) }
 }
 
 export async function listRequests({ page, q, category, oldest }: RequestFilters) {

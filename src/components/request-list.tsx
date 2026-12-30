@@ -3,12 +3,13 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useState, useTransition } from "react"
+import { useCallback, useEffect, useRef, useState, useTransition } from "react"
 import { ArrowDownWideNarrow, ChevronLeft, ChevronRight, Package, Plus, Search, X } from "lucide-react"
+import { moreRequests } from "@/app/requests/actions"
 import { categories } from "@/content/landing"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { requestHref, type RequestFilters } from "@/lib/request-filters"
+import { filterParams, requestHref, type RequestFilters } from "@/lib/request-filters"
 import { formatDate, pageSize, type ReviewRequest } from "@/lib/requests"
 import { RequestImage } from "./request-detail"
 import { useRequestPreview } from "./request-preview"
@@ -54,6 +55,80 @@ function SearchBar({ filters }: { filters: RequestFilters }) {
       </label>
     </div>
   )
+}
+
+function RequestFeed({ data, filters }: { data: NonNullable<Props["data"]>; filters: RequestFilters }) {
+  const [pages, setPages] = useState([{ page: filters.page, rows: data.rows }])
+  const [count, setCount] = useState(data.count)
+  const [error, setError] = useState(false)
+  const [pending, startTransition] = useTransition()
+  const sentinel = useRef<HTMLButtonElement>(null)
+  const next = pages[pages.length - 1].page + 1
+  const last = Math.max(1, Math.ceil(count / pageSize))
+  const load = useCallback(() => {
+    if (pending || next > last) return
+    setError(false)
+    startTransition(async () => {
+      try {
+        const query = filterParams({ ...filters, page: next })
+        const result = await moreRequests(Object.fromEntries(query))
+        setCount(result.count)
+        setPages(current => {
+          if (current.some(item => item.page === next)) return current
+          const seen = new Set(current.flatMap(item => item.rows.map(row => row.id)))
+          return [...current, { page: next, rows: result.rows.filter(row => !seen.has(row.id)) }]
+        })
+      } catch {
+        setError(true)
+      }
+    })
+  }, [filters, last, next, pending])
+
+  useEffect(() => {
+    if (!sentinel.current || error || pending || !("IntersectionObserver" in window)) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) load()
+    }, { rootMargin: "140px" })
+    observer.observe(sentinel.current)
+    return () => observer.disconnect()
+  }, [load, error, pending])
+
+  return (
+    <>
+      <ul className="request-list" aria-busy={pending}>
+        {pages.map(({ page, rows }) => <Rows key={page} rows={rows} filters={{ ...filters, page }} />)}
+      </ul>
+      {next <= last && (
+        <button ref={sentinel} type="button" className="request-more" disabled={pending} onClick={load}>
+          {pending ? "다음 신청을 불러오는 중…" : error ? "불러오지 못했어요. 다시 시도" : "더 보기"}
+        </button>
+      )}
+      {pages.length > 1 && <p className="request-feed-status" role="status">
+        {next > last ? "마지막 신청까지 확인했어요." : `${next - 1}페이지까지 표시했어요.`}
+      </p>}
+    </>
+  )
+}
+
+function Rows({ rows, filters }: { rows: ReviewRequest[]; filters: RequestFilters }) {
+  return rows.map(row => (
+    <li key={row.id}>
+      <Link href={requestHref("/requests/" + row.id, filters)} prefetch={false}>
+        <Card className="request-row">
+          <div className="request-thumbnail">
+            {row.image_path ? <RequestImage key={row.image_path} row={row} thumbnail /> : <Package size={24} aria-hidden="true" />}
+            {row.extra_images.length > 0 && <span>{row.extra_images.length + 1}장</span>}
+          </div>
+          <div className="min-w-0">
+            <span className="rs-free-badge">{row.category}</span>
+            <h2>{row.product}</h2>
+            <time dateTime={row.created_at}>{formatDate(row.created_at)}</time>
+          </div>
+          <ChevronRight size={19} className="request-chevron" aria-hidden="true" />
+        </Card>
+      </Link>
+    </li>
+  ))
 }
 
 export function RequestList({ filters, deleted, data }: Props) {
@@ -102,26 +177,11 @@ export function RequestList({ filters, deleted, data }: Props) {
             {active ? "전체 목록 보기" : "첫 신청 작성하기"}
           </Link>
         </section>
+      ) : data ? (
+        <RequestFeed key={requestHref("/requests", filters) + ":" + count + ":" + rows[0].updated_at}
+          data={data} filters={filters} />
       ) : (
-        <ul className="request-list">
-          {rows.map(row => (
-            <li key={row.id}>
-              <Link href={requestHref("/requests/" + row.id, filters)} prefetch={false}>
-                <Card className="request-row">
-                  <div className="request-thumbnail">
-                    {row.image_path ? <RequestImage key={row.image_path} row={row} thumbnail /> : <Package size={24} aria-hidden="true" />}
-                  </div>
-                  <div className="min-w-0">
-                    <span className="rs-free-badge">{row.category}</span>
-                    <h2>{row.product}</h2>
-                    <time dateTime={row.created_at}>{formatDate(row.created_at)}</time>
-                  </div>
-                  <ChevronRight size={19} className="request-chevron" aria-hidden="true" />
-                </Card>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <ul className="request-list"><Rows rows={rows} filters={filters} /></ul>
       )}
       {last > 1 && (
         <nav aria-label="목록 페이지" className="request-pages">

@@ -18,14 +18,19 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const image = await cover(row).catch(() => null)
   const count = imagePaths(row).length
   const product = row.product.length > 60 ? row.product.slice(0, 59) + "…" : row.product
+  const words = product.replace(/\s+·\s+/g, " ·\u00a0").split(/ +/)
   return new ImageResponse(
     <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center",
       justifyContent: "space-between", background: "linear-gradient(135deg, #192b46, #1d2e9f)",
       color: "#fff", padding: 66 }}>
       <div style={{ display: "flex", flexDirection: "column", width: image ? 620 : 1000, gap: 24 }}>
         <div style={{ display: "flex", fontSize: 31, color: "#e3f2d6" }}>리뷰시그널 · 후기 검토 신청</div>
-        <div style={{ display: "flex", fontSize: row.product.length > 26 ? 43 : 54, fontWeight: 700,
-          lineHeight: 1.3, wordBreak: product.includes(" ") ? "normal" : "break-all" }}>{product}</div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 14, fontSize: row.product.length > 26 ? 43 : 54,
+          fontWeight: 700, lineHeight: 1.3 }}>
+          {words.map((word, index) => (
+            <span key={index} style={{ maxWidth: "100%", wordBreak: "break-all" }}>{word}</span>
+          ))}
+        </div>
         <div style={{ display: "flex", fontSize: 30, color: "#dce6f7" }}>{row.category} · 참고 이미지 {count}장</div>
       </div>
       {/* ImageResponse는 브라우저의 next/image 대신 PNG 데이터를 직접 렌더링한다. */}

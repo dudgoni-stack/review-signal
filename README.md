@@ -5,14 +5,14 @@
 미션 5 랜딩에서 검토할 상품의 이름이나 링크와 참고 이미지를 등록하고, 다시 찾아 수정하거나 삭제할 수 있습니다. 검증할 가설은 **상품 정보만으로 검토 신청을 마치고 나중에 다시 찾을 수 있는가**입니다. 리포트와 상품 비교는 예시 데이터로 체험합니다. 결제와 실제 후기 수집은 제공 범위 밖입니다.
 
 - [코드 · v2-app](https://github.com/dudgoni-stack/review-signal/tree/v2-app)
-- [Vercel · v2-app 프리뷰](https://review-signal-landing-git-v2-app-araga.vercel.app/) · 신청 화면 체험
+- [Vercel · v2-app 프리뷰](https://review-signal-landing-git-v2-app-araga.vercel.app/) · 미션 6 후기 검토 신청
 - [미션 5 랜딩](https://review-signal-landing.vercel.app/)
 
 ## 체험과 실제 저장
 
-현재 프리뷰는 **신청 화면 체험**으로 열립니다. [신청서](https://review-signal-landing-git-v2-app-araga.vercel.app/requests/new)에서 상품을 등록하고 목록·상세·수정·삭제를 확인할 수 있습니다. 입력과 이미지는 신청 화면을 이용하는 동안에만 브라우저 메모리에 유지됩니다. 새로고침하거나 신청 화면을 나가면 초기화됩니다.
+[신청서](https://review-signal-landing-git-v2-app-araga.vercel.app/requests/new)에서 상품명 또는 상품 링크와 분류를 입력합니다. 참고 이미지는 선택 사항입니다. 신청 목록과 상세에서 등록한 내용을 확인할 수 있습니다. 배포 주소에 Vercel 인증이 표시되면 평가용 공유 링크에서 시작해 주세요.
 
-서버에 `SUPABASE_URL`과 `SUPABASE_SECRET_KEY`를 모두 설정하고 다시 빌드하면 같은 화면에서 실제 저장을 사용합니다. 설정 후 발생한 연결 오류는 오류 메시지로 안내합니다.
+로컬과 Vercel의 `Preview · v2-app`에 `SUPABASE_URL`과 `SUPABASE_SECRET_KEY`를 설정하고 빌드하면 Supabase에 실제 저장합니다. 환경 변수가 없는 개발 환경은 체험 모드로 열리며 새로고침 시 체험 내역이 사라집니다. 설정 후 연결 오류가 발생하면 오류 메시지를 표시합니다.
 
 ## 기능 명세
 
@@ -87,4 +87,4 @@ npm run dev
 | 랜딩과 상품 비교에서 신청서 열기 | 통과 · 상품명 전달 확인 | 통과 · 상품명 전달 확인 |
 | 신청서의 320·390·440·1,200px 화면 | 통과 · 가로 넘침 없음 | 대기 |
 
-로컬에서 `npm run lint`, `npm run build`를 통과했습니다. 예시 상품 이미지의 JPEG → WebP 변환을 확인했습니다. 실제 저장과 파일 업로드는 로컬에서 검증했으며 Vercel 프리뷰는 체험 모드입니다.
+로컬에서 `npm run lint`, `npm run build`를 통과했습니다. 로컬 실데이터와 Vercel 배포 환경의 검수 결과는 위 표에서 구분합니다.

@@ -5,12 +5,12 @@
 미션 5 랜딩에서 검토할 상품의 이름이나 링크와 참고 이미지를 등록하고, 다시 찾아 수정하거나 삭제할 수 있습니다. 검증할 가설은 **상품 정보만으로 검토 신청을 마치고 나중에 다시 찾을 수 있는가**입니다. 리포트와 상품 비교는 예시 데이터로 체험합니다. 결제와 실제 후기 수집은 제공 범위 밖입니다.
 
 - [코드 · v2-app](https://github.com/dudgoni-stack/review-signal/tree/v2-app)
-- [Vercel · v2-app 프리뷰](https://review-signal-landing-git-v2-app-araga.vercel.app/) · 미션 6 후기 검토 신청 · 로그인 없이 열려면 Notion 제출란의 공유 링크를 이용해 주세요.
+- [Vercel · v2-app 실행하기](https://review-signal-landing-git-v2-app-araga.vercel.app/?_vercel_share=hyFglltNP8UUH0zxNezrM1D8cEiF7wdq) · 로그인 없이 후기 검토 신청과 예시 리포트를 확인할 수 있습니다.
 - [미션 5 랜딩](https://review-signal-landing.vercel.app/)
 
 ## 체험과 실제 저장
 
-[신청서](https://review-signal-landing-git-v2-app-araga.vercel.app/requests/new)에서 상품명 또는 상품 링크와 분류를 입력합니다. 참고 이미지는 선택 사항입니다. 신청 목록과 상세에서 등록한 내용을 확인할 수 있습니다. 배포 주소에 Vercel 인증이 표시되면 평가용 공유 링크에서 시작해 주세요.
+[신청서 바로 열기](https://review-signal-landing-git-v2-app-araga.vercel.app/requests/new?_vercel_share=hyFglltNP8UUH0zxNezrM1D8cEiF7wdq)에서 상품명 또는 상품 링크와 분류를 입력합니다. 참고 이미지는 선택 사항입니다. 등록한 내용은 신청 목록과 상세에서 확인할 수 있습니다.
 
 로컬과 Vercel의 `Preview · v2-app`에 `SUPABASE_URL`과 `SUPABASE_SECRET_KEY`를 설정하고 빌드하면 Supabase에 실제 저장합니다. 환경 변수가 없는 개발 환경은 체험 모드로 열리며 새로고침 시 체험 내역이 사라집니다. 설정 후 연결 오류가 발생하면 오류 메시지를 표시합니다.
 
@@ -65,7 +65,7 @@ npm run dev
 
 ## QA 체크리스트
 
-미션 6 최종 검수일은 2026년 12월 30일입니다. 로컬과 Vercel의 `v2-app`에서 같은 서울 리전 Supabase 프로젝트에 연결해 검수했습니다. 배포 확인에는 Notion의 미션 6에 제출한 공유 링크를 사용했습니다. 로그인 정보가 없는 새 세션에서 홈, 신청서, 목록이 열리고 실제 저장 모드로 표시됐습니다.
+미션 6 최종 검수일은 2026년 12월 30일입니다. 로컬과 Vercel의 `v2-app`에서 같은 서울 리전 Supabase 프로젝트에 연결해 검수했습니다. 배포 확인에는 이 문서와 Notion의 미션 6에 있는 공개 링크를 사용했습니다. 로그인 정보가 없는 새 세션에서 홈, 신청서, 목록이 열리고 실제 저장 모드로 표시됐습니다.
 
 | 검수 항목 | 로컬 | Vercel |
 | --- | --- | --- |

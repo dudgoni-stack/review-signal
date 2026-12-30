@@ -38,11 +38,11 @@ export function ProblemSolutionSection() {
           <div className="rs-solution-head">
             <div>
               <span className="rs-kicker">HOW IT WORKS · 이용 안내</span>
-              <h3 className="rs-solution-title">별점보다, 판단의 근거를. 리포트는 이렇게 받아요</h3>
+              <h3 className="rs-solution-title">검토 신청과 예시 리포트 이용 방법</h3>
             </div>
             <span className="rs-goal-chip">
               <Sparkles aria-hidden="true" />
-              무료 신청 · 등록 내용 확인
+              신청 내역 확인 · 예시 원문 대조
             </span>
           </div>
 

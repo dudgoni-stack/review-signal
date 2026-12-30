@@ -1,7 +1,7 @@
 import Image from "next/image"
 import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react"
 
-export function HeroSection() {
+export function HeroSection({ preview }: { preview: boolean }) {
   return (
     <section className="rs-section pt-6 sm:pt-10" aria-labelledby="hero-heading">
       <div className="rs-container">
@@ -9,7 +9,7 @@ export function HeroSection() {
           <div className="rs-hero-copy">
             <div className="rs-hero-eyebrow">
               <span className="rs-eyebrow-dot" aria-hidden="true" />
-              <span>후기를 읽는 새로운 기준 · 무료 검토 신청</span>
+              <span>{preview ? "후기 검토 신청 체험" : "후기를 읽는 새로운 기준 · 무료 검토 신청"}</span>
             </div>
 
             <h1 id="hero-heading" className="rs-hero-title">
@@ -19,23 +19,26 @@ export function HeroSection() {
             </h1>
 
             <p className="rs-hero-desc">
-              별점만으로는 알기 어려운 <strong>반복 표현</strong>과{" "}
-              <strong>작성 시점 집중</strong> 신호를 판매처 원문 근거와 함께 한눈에
-              대조해 드려요.
+              {preview ? (
+                "신청과 이미지 첨부를 체험할 수 있어요. 새로고침하면 신청 내역이 사라져요."
+              ) : (
+                <strong>신청 내역과 참고 이미지를 실제로 저장해요.</strong>
+              )}{" "}
+              후기 분석은 <strong>예시 리포트</strong>에서 체험해 보세요.
             </p>
 
-            <ul className="rs-hero-badges" aria-label="리뷰시그널 검토 기준 요약">
+            <ul className="rs-hero-badges" aria-label="신청과 리포트 체험 안내">
               <li>
                 <CheckCircle2 aria-hidden="true" />
-                <span>최근 후기 최대 100건 원문 검토</span>
+                <span>상품명 또는 링크로 신청</span>
               </li>
               <li>
                 <CheckCircle2 aria-hidden="true" />
-                <span>30건 미만 시 억지 판정 없이 보류</span>
+                <span>신청 내역 수정·삭제</span>
               </li>
               <li>
                 <CheckCircle2 aria-hidden="true" />
-                <span>로그인 없이 신청 내역 확인</span>
+                <span>예시 원문에서 반복 표현과 작성 시점 확인</span>
               </li>
             </ul>
 

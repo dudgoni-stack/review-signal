@@ -8,16 +8,17 @@ import { SiteHeader } from "@/components/site-header"
 import { hasStorage } from "@/lib/requests-db"
 
 export default function HomePage() {
+  const preview = !hasStorage()
   return (
     <div id="top" className="rs-page">
       <SiteHeader />
       <MotionEffects />
       <main>
-        <HeroSection />
+        <HeroSection preview={preview} />
         <ProblemSolutionSection />
         <ReportShowcaseSection />
         <ApplyLookupSection />
-        <PricingFaqSection preview={!hasStorage()} />
+        <PricingFaqSection preview={preview} />
       </main>
     </div>
   )
